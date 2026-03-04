@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎥 Live AI Vision Assistant</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .video-section {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        .video-container {
+            flex: 1;
+        }
+        .video-feed {
+            width: 100%;
+            max-width: 640px;
+            border-radius: 15px;
+            border: 3px solid rgba(255,255,255,0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .controls {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .input-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            background: #4CAF50;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .record-btn {
+            background: #ff6b6b;
+        }
+        .record-btn:hover {
+            background: #ee5a52;
+        }
+        .record-btn.recording {
+            background: #ff4757;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .response-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+            min-height: 200px;
+        }
+        .response-text {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 100px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        .audio-controls {
+            margin-top: 15px;
+        }
+        audio {
+            width: 100%;
+            border-radius: 10px;
+        }
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        .status.loading {
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid rgba(255, 193, 7, 0.5);
+        }
+        .status.error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid rgba(220, 53, 69, 0.5);
+        }
+        .examples {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .example-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .example-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Live AI Vision Assistant</h1>
+        
+        <div class="video-section">
+            <div class="video-container">
+                <img src="{{ url_for('video_feed') }}" class="video-feed" alt="Live Video Feed">
+                <p style="text-align: center; margin-top: 10px;">📹 Live Camera Feed</p>
+            </div>
+            
+            <div class="controls">
+                <div class="input-section">
+                    <h3>💬 Ask About Live Scene</h3>
+                    <input type="text" id="textInput" placeholder="What do you see right now?" maxlength="200">
+                    <button onclick="askQuestion()">🎯 Ask</button>
+                    
+                    <hr style="border: 1px solid rgba(255,255,255,0.2); margin: 20px 0;">
+                    
+                    <h4>🎤 Voice Input</h4>
+                    <button id="recordBtn" class="record-btn" onclick="toggleRecording()">🎤 Start Recording</button>
+                    <div id="recordingStatus"></div>
+                </div>
+                
+                <div class="examples">
+                    <div class="example-btn" onclick="setQuestion('What do you see right now?')">What do you see?</div>
+                    <div class="example-btn" onclick="setQuestion('How many people are visible?')">Count people</div>
+                    <div class="example-btn" onclick="setQuestion('What am I wearing?')">My clothes</div>
+                    <div class="example-btn" onclick="setQuestion('Describe the background')">Background</div>
+                    <div class="example-btn" onclick="setQuestion('What objects are on the desk?')">Objects</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="response-section">
+            <h3>🤖 AI Response</h3>
+            <div id="responseText" class="response-text">Ask a question about what you see in the live video feed...</div>
+            <div class="audio-controls">
+                <audio id="responseAudio" controls style="display: none;"></audio>
+            </div>
+        </div>
+        
+        <div id="status" class="status" style="display: none;"></div>
+    </div>
+
+    <script>
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
+        function setQuestion(question) {
+            document.getElementById('textInput').value = question;
+        }
+
+        function showStatus(message, type = 'loading') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+        }
+
+        function hideStatus() {
+            document.getElementById('status').style.display = 'none';
+        }
+
+        async function askQuestion() {
+            const prompt = document.getElementById('textInput').value.trim();
+            if (!prompt) {
+                alert('Please enter a question!');
+                return;
+            }
+
+            showStatus('🤖 AI is analyzing the live video...', 'loading');
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({prompt: prompt})
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('responseText').textContent = data.response;
+                    
+                    // Handle audio response
+                    if (data.audio_file) {
+                        const audio = document.getElementById('responseAudio');
+                        audio.src = `/static/temp/${data.audio_file}`;
+                        audio.style.display = 'block';
+                        audio.play();
+                    }
+                    
+                    hideStatus();
+                } else {
+                    showStatus(`Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function toggleRecording() {
+            if (!isRecording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        }
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+
+                mediaRecorder.ondataavailable = event => {
+                    audioChunks.push(event.data);
+                };
+
+                mediaRecorder.onstop = async () => {
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    await transcribeAudio(audioBlob);
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                
+                const recordBtn = document.getElementById('recordBtn');
+                recordBtn.textContent = '⏹️ Stop Recording';
+                recordBtn.classList.add('recording');
+                
+                document.getElementById('recordingStatus').innerHTML = '🔴 Recording...';
+                
+            } catch (error) {
+                showStatus(`Microphone error: ${error.message}`, 'error');
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                isRecording = false;
+                
+                const recordBtn = document.getElementById('recordBtn');
+                recordBtn.textContent = '🎤 Start Recording';
+                recordBtn.classList.remove('recording');
+                
+                document.getElementById('recordingStatus').innerHTML = '⏳ Processing audio...';
+            }
+        }
+
+        async function transcribeAudio(audioBlob) {
+            showStatus('🎤 Transcribing audio...', 'loading');
+            
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'audio.wav');
+
+            try {
+                const response = await fetch('/transcribe_audio', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('textInput').value = data.transcription;
+                    document.getElementById('recordingStatus').innerHTML = '✅ Audio transcribed';
+                    askQuestion(); // Automatically ask the transcribed question
+                } else {
+                    showStatus(`Transcription error: ${data.error}`, 'error');
+                    document.getElementById('recordingStatus').innerHTML = '❌ Transcription failed';
+                }
+            } catch (error) {
+                showStatus(`Error: ${error.message}`, 'error');
+                document.getElementById('recordingStatus').innerHTML = '❌ Error processing audio';
+            }
+        }
+
+        // Enter key support
+        document.getElementById('textInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
